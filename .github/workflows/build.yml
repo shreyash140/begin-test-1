@@ -1,0 +1,33 @@
+name: Build Windows Forms App
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 8 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Restore dependencies
+        run: dotnet restore VehicleServiceCenter/VehicleServiceCenter.csproj
+
+      - name: Build Release
+        run: dotnet build VehicleServiceCenter/VehicleServiceCenter.csproj --configuration Release --no-restore
+
+      - name: Upload Windows Build Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: VehicleServiceCenter-win-release
+          path: VehicleServiceCenter/bin/Release/net8.0-windows/
